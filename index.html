@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veille Économique · GC de l'entrepreneuriat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1628; --navy-2:#0f2038; --navy-3:#16294a;
+    --gold:#c9a24b; --gold-bright:#e0bc66; --gold-soft:rgba(201,162,75,.12);
+    --ink:#e8eefb; --muted:#8ea0bf; --line:rgba(201,162,75,.18);
+    --ok:#3fb984; --err:#e06b6b; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Outfit',sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(201,162,75,.10),transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,rgba(40,80,150,.18),transparent 55%),var(--navy);
+    color:var(--ink);min-height:100vh;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:32px 20px 80px}
+
+  /* Header */
+  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    padding-bottom:22px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;flex-direction:column;gap:4px}
+  .brand .kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .brand h1{font-family:'Fraunces',serif;font-weight:600;font-size:2rem;line-height:1.05;letter-spacing:-.01em}
+  .brand h1 span{color:var(--gold)}
+  .datebox{text-align:right;color:var(--muted);font-size:.85rem;min-width:120px}
+  .datebox strong{display:block;color:var(--ink);font-size:1.05rem;text-transform:capitalize}
+  .gear{background:none;border:1px solid var(--line);color:var(--muted);width:42px;height:42px;
+    border-radius:12px;cursor:pointer;font-size:1.1rem;transition:.2s;display:grid;place-items:center}
+  .gear:hover{color:var(--gold);border-color:var(--gold)}
+
+  /* Tabs nav */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;padding:0 4px}
+  .tab{background:none;border:none;color:var(--muted);font-family:inherit;font-size:.95rem;font-weight:500;
+    padding:14px 22px;cursor:pointer;border-bottom:2px solid transparent;transition:.2s;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+  .tabpane.hidden{display:none}
+
+  /* Steps */
+  .steps{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;display:flex;align-items:center;gap:10px;padding:10px 14px;
+    border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.82rem;background:rgba(255,255,255,.015)}
+  .step .n{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;
+    font-size:.78rem;font-weight:600;flex-shrink:0}
+  .step.active{border-color:var(--gold);color:var(--ink);background:var(--gold-soft)}
+  .step.active .n{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .step.done .n{background:var(--ok);color:var(--navy);border-color:var(--ok)}
+
+  /* Panels */
+  .panel{background:linear-gradient(180deg,var(--navy-2),var(--navy));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;margin-bottom:22px;box-shadow:0 24px 60px -30px rgba(0,0,0,.7)}
+  .panel h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.25rem;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .panel .sub{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+
+  /* Controls */
+  label.fld{display:block;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+  input[type=text],input[type=date],input[type=password],textarea,select{
+    width:100%;background:var(--navy-3);border:1px solid var(--line);border-radius:11px;
+    color:var(--ink);padding:12px 14px;font-family:inherit;font-size:.95rem;transition:.2s;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+  textarea{resize:vertical;line-height:1.6;font-family:'Outfit',sans-serif}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1;min-width:160px}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+    border:none;border-radius:12px;font-family:inherit;font-weight:600;font-size:.95rem;
+    padding:13px 22px;transition:.2s;letter-spacing:.01em}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:var(--navy)}
+  .btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px -10px var(--gold)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .btn-fb{background:#1877f2;color:#fff}
+  .btn-li{background:#0a66c2;color:#fff}
+  .btn-fb:hover:not(:disabled),.btn-li:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+  .btn-block{width:100%}
+
+  /* News list */
+  .newscard{display:flex;gap:14px;padding:15px;border:1px solid var(--line);border-radius:13px;
+    margin-bottom:11px;background:rgba(255,255,255,.012);transition:.2s;cursor:pointer;align-items:flex-start}
+  .newscard:hover{border-color:rgba(201,162,75,.45)}
+  .newscard.sel{border-color:var(--gold);background:var(--gold-soft)}
+  .newscard .chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);flex-shrink:0;
+    margin-top:2px;display:grid;place-items:center;transition:.2s;font-size:.8rem;color:var(--navy)}
+  .newscard.sel .chk{background:var(--gold);border-color:var(--gold)}
+  .newscard .body h3{font-size:.98rem;font-weight:600;line-height:1.35;margin-bottom:5px}
+  .newscard .meta{font-size:.74rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .newscard .ex{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .newscard a.src{color:var(--muted);font-size:.74rem;text-decoration:none;border-bottom:1px dotted var(--muted)}
+
+  /* Status */
+  .feedstatus{font-size:.78rem;color:var(--muted);margin-top:14px;line-height:1.7}
+  .feedstatus .ok{color:var(--ok)} .feedstatus .err{color:var(--err)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--navy-3);border:1px solid var(--gold);color:var(--ink);padding:13px 22px;border-radius:12px;
+    box-shadow:0 18px 40px -12px rgba(0,0,0,.8);transition:.35s;z-index:99;font-size:.9rem;max-width:90vw}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.ok{border-color:var(--ok)} .toast.err{border-color:var(--err)}
+  .hidden{display:none!important}
+  .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;
+    border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loadwrap{text-align:center;padding:34px 0;color:var(--muted)}
+  .loadwrap .spinner{width:30px;height:30px;border-color:var(--gold-soft);border-top-color:var(--gold);margin-bottom:12px}
+
+  .selbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+  .selbar .cnt{font-size:.85rem;color:var(--gold);font-weight:500}
+
+  /* Three-variant output */
+  .variants{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:8px}
+  @media (max-width:1100px){.variants{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){.variants{grid-template-columns:1fr}}
+  .vcard{border:1px solid var(--line);border-radius:13px;padding:18px;background:rgba(255,255,255,.015);display:flex;flex-direction:column}
+  .vcard-web{border-color:rgba(201,162,75,.45);background:rgba(201,162,75,.04)}
+  .vhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+  .vtitle{font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+  .vchip{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:4px 9px;border-radius:99px;
+    background:var(--gold-soft);color:var(--gold);border:1px solid var(--line)}
+  .vtext{flex:1;min-height:300px;font-size:.92rem;line-height:1.65}
+  .vfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap}
+  .vcount{font-size:.76rem;color:var(--muted)}
+  .vcount.warn{color:var(--err)}
+  .vbtns{display:flex;gap:8px}
+  .vbtns .btn{padding:9px 14px;font-size:.82rem}
+
+  /* Settings modal */
+  .modal{position:fixed;inset:0;background:rgba(4,9,18,.75);backdrop-filter:blur(6px);
+    display:grid;place-items:center;z-index:50;padding:20px}
+  .modal .box{background:var(--navy-2);border:1px solid var(--gold);border-radius:18px;
+    max-width:600px;width:100%;max-height:88vh;overflow:auto;padding:28px}
+  .modal h2{font-family:'Fraunces',serif;margin-bottom:4px}
+  .modal .sub{color:var(--muted);font-size:.85rem;margin-bottom:20px}
+  .modal .grp{margin-bottom:16px}
+  .feedlist-edit{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .feedrow{display:flex;gap:8px}
+  .feedrow input{flex:1}
+  .feedrow button{background:var(--navy-3);border:1px solid var(--line);color:var(--err);border-radius:10px;
+    width:42px;cursor:pointer;font-size:1rem;flex-shrink:0}
+  .feedrow button:hover{border-color:var(--err)}
+  .modal-actions{display:flex;gap:12px;margin-top:8px}
+  .keyhint{font-size:.76rem;color:var(--muted);margin-top:6px;line-height:1.5}
+  .keyhint a{color:var(--gold)}
+
+  .empty{text-align:center;color:var(--muted);padding:30px 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="brand">
+      <span class="kicker">GC de l'entrepreneuriat · Note de marché</span>
+      <h1>Veille <span>Économique</span></h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="datebox"><span>Édition du</span><strong id="todayLabel">—</strong></div>
+      <button class="gear" id="openSettings" title="Réglages">⚙</button>
+    </div>
+  </header>
+
+  <!-- Tabs nav -->
+  <div class="tabs">
+    <button class="tab active" data-tab="veille">Veille Économique</button>
+    <button class="tab" data-tab="hebdo">Publications Hebdo</button>
+  </div>
+
+  <!-- ====================== ONGLET 1 : VEILLE ÉCONOMIQUE ====================== -->
+  <div class="tabpane" id="tab-veille">
+
+  <div class="steps">
+    <div class="step active" data-s="1"><span class="n">1</span> Récupérer</div>
+    <div class="step" data-s="2"><span class="n">2</span> Sélectionner</div>
+    <div class="step" data-s="3"><span class="n">3</span> Générer</div>
+    <div class="step" data-s="4"><span class="n">4</span> Publier</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="panel" id="panel1">
+    <h2>Actualités du jour</h2>
+    <p class="sub">Récupère les dernières nouvelles depuis des sources strictement économiques et financières.</p>
+    <div class="row">
+      <div>
+        <label class="fld" for="dateSel">Date</label>
+        <input type="date" id="dateSel">
+      </div>
+      <div>
+        <label class="fld" for="windowSel">Fenêtre</label>
+        <select id="windowSel">
+          <option value="1">Dernières 24 h</option>
+          <option value="2">Dernières 48 h</option>
+          <option value="0">Date exacte sélectionnée</option>
+        </select>
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="btn btn-gold" id="fetchBtn">Récupérer les actualités</button>
+      </div>
+    </div>
+    <div class="feedstatus" id="feedStatus"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel hidden" id="panel2">
+    <h2>Sélection</h2>
+    <p class="sub">Coche les actualités à inclure. L'IA fusionnera automatiquement les nouvelles qui couvrent le même sujet et les classera par pertinence.</p>
+    <div class="selbar">
+      <span class="cnt" id="selCount">0 sélectionnée(s)</span>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" id="selAll" style="padding:9px 16px;font-size:.85rem">Tout cocher</button>
+        <button class="btn btn-ghost" id="selNone" style="padding:9px 16px;font-size:.85rem">Tout décocher</button>
+      </div>
+    </div>
+    <div id="newsList"></div>
+    <button class="btn btn-gold btn-block" id="genBtn" style="margin-top:8px" disabled>Générer les deux variantes</button>
+  </section>
+
+  <!-- STEP 3+4 -->
+  <section class="panel hidden" id="panel3">
+    <h2>Publications générées</h2>
+    <p class="sub">Deux variantes prêtes à copier. Format Facebook (plus aéré) et LinkedIn (plus dense, ton analyste).</p>
+
+    <div id="genLoading" class="loadwrap hidden">
+      <div class="spinner"></div><div>Rédaction des variantes par l'IA…</div>
+    </div>
+
+    <div class="variants" id="variants" style="display:none">
+      <div class="vcard">
+        <div class="vhead">
+          <span class="vtitle"><span class="vchip">FB</span> Facebook</span>
+        </div>
+        <textarea class="vtext" id="postFB"></textarea>
+        <div class="vfoot">
+          <span class="vcount" id="cntFB">0 caractères</span>
+          <div class="vbtns">
+            <button class="btn btn-ghost" data-target="postFB" data-copy>Copier seulement</button>
+            <button class="btn btn-fb" data-target="postFB" data-publish>Publier dans GHL ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vcard">
+        <div class="vhead">
+          <span class="vtitle"><span class="vchip">IN</span> LinkedIn</span>
+        </div>
+        <textarea class="vtext" id="postLI"></textarea>
+        <div class="vfoot">
+          <span class="vcount" id="cntLI">0 caractères</span>
+          <div class="vbtns">
+            <button class="btn btn-ghost" data-target="postLI" data-copy>Copier seulement</button>
+            <button class="btn btn-li" data-target="postLI" data-publish>Publier dans GHL ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vcard vcard-web">
+        <div class="vhead">
+          <span class="vtitle"><span class="vchip">WEB</span> Site web GC</span>
+        </div>
+        <label class="fld" style="margin-top:4px">Titre</label>
+        <input type="text" id="webTitle" placeholder="Titre accrocheur de l'article">
+        <label class="fld" style="margin-top:12px">Résumé court (excerpt)</label>
+        <textarea id="webExcerpt" style="min-height:60px;resize:vertical" placeholder="1 à 2 phrases qui s'affichent sur le rectangle de la liste"></textarea>
+        <label class="fld" style="margin-top:12px">Contenu complet</label>
+        <textarea class="vtext" id="webContent" style="min-height:240px" placeholder="Contenu structuré avec puces •"></textarea>
+        <div class="vfoot">
+          <span class="vcount" id="cntWEB">0 mots · — min de lecture</span>
+          <div class="vbtns">
+            <button class="btn btn-gold" id="publishWeb">Publier sur le site ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /tab-veille -->
+
+  <!-- ====================== ONGLET 2 : PUBLICATIONS HEBDO ====================== -->
+  <div class="tabpane hidden" id="tab-hebdo">
+
+    <section class="panel">
+      <h2>Publications de la semaine</h2>
+      <p class="sub">Calendrier éditorial GC : Lundi (transfert · stat) · Mardi (transfert · cas fictif) · Mercredi (structure financière). Chiffres vérifiés en direct par recherche web.</p>
+
+      <div class="row">
+        <div>
+          <label class="fld" for="hebdoDay">Jour / thème</label>
+          <select id="hebdoDay">
+            <option value="lundi">Lundi — Transfert d'entreprise · Statistique</option>
+            <option value="mardi">Mardi — Transfert d'entreprise · Cas fictif</option>
+            <option value="mercredi">Mercredi — Structure financière de l'entrepreneur</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="hebdoAngle">Angle / sous-thème (optionnel)</label>
+          <input type="text" id="hebdoAngle" placeholder="Ex. exonération gain capital, gel successoral, salaire vs dividende…">
+        </div>
+        <div style="flex:0 0 auto">
+          <button class="btn btn-gold" id="hebdoGen">Générer les deux variantes</button>
+        </div>
+      </div>
+      <div id="hebdoStatus" style="margin-top:14px;font-size:.78rem;color:var(--muted);display:none;line-height:1.6"></div>
+    </section>
+
+    <section class="panel">
+      <div id="hebdoLoading" class="loadwrap hidden">
+        <div class="spinner"></div><div id="hebdoLoadingMsg">Vérification des données et rédaction…</div>
+      </div>
+
+      <div class="variants" id="hebdoVariants" style="display:none;grid-template-columns:1fr 1fr">
+        <div class="vcard">
+          <div class="vhead">
+            <span class="vtitle"><span class="vchip">FB</span> Facebook</span>
+          </div>
+          <textarea class="vtext" id="hebdoFB" style="min-height:340px"></textarea>
+          <div class="vfoot">
+            <span class="vcount" id="hebdoCntFB">0 caractères</span>
+            <div class="vbtns">
+              <button class="btn btn-ghost" data-target="hebdoFB" data-copy>Copier seulement</button>
+              <button class="btn btn-fb" data-target="hebdoFB" data-publish>Publier dans GHL ↗</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vcard">
+          <div class="vhead">
+            <span class="vtitle"><span class="vchip">IN</span> LinkedIn</span>
+          </div>
+          <textarea class="vtext" id="hebdoLI" style="min-height:340px"></textarea>
+          <div class="vfoot">
+            <span class="vcount" id="hebdoCntLI">0 caractères</span>
+            <div class="vbtns">
+              <button class="btn btn-ghost" data-target="hebdoLI" data-copy>Copier seulement</button>
+              <button class="btn btn-li" data-target="hebdoLI" data-publish>Publier dans GHL ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /tab-hebdo -->
+
+</div>
+
+<!-- Settings -->
+<div class="modal hidden" id="settingsModal">
+  <div class="box">
+    <h2>Réglages</h2>
+    <p class="sub">Ces réglages restent en mémoire pendant ta session. Ta clé est uniquement envoyée à l'API d'Anthropic.</p>
+    <div class="grp">
+      <label class="fld">Clé API Anthropic (Claude)</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-…">
+      <p class="keyhint">Génère ta clé sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Usage local privé uniquement.</p>
+    </div>
+    <div class="grp">
+      <label class="fld">URL Supabase</label>
+      <input type="text" id="supaUrl" placeholder="https://xxxxxxxx.supabase.co">
+      <p class="keyhint">Settings → API → Project URL</p>
+    </div>
+    <div class="grp">
+      <label class="fld">Clé anon Supabase</label>
+      <input type="password" id="supaKey" placeholder="eyJ…">
+      <p class="keyhint">Settings → API → Project API keys → anon/public</p>
+    </div>
+    <div class="grp">
+      <label class="fld">Flux RSS (économie pure)</label>
+      <div class="feedlist-edit" id="feedEdit"></div>
+      <button class="btn btn-ghost" id="addFeed" style="margin-top:10px;padding:9px 16px;font-size:.85rem">+ Ajouter un flux</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" id="saveSettings">Enregistrer</button>
+      <button class="btn btn-ghost" id="closeSettings">Fermer</button>
+      <button class="btn btn-ghost" id="clearKeys" style="margin-left:auto;color:var(--err);border-color:rgba(224,107,107,.35)">Effacer mes clés</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   VEILLE ÉCONOMIQUE · GC de l'entrepreneuriat
+   App HTML autonome — usage local privé
+   Format institutionnel : pas d'emoji, pas de hashtag, pas de CTA.
+   Deux variantes (Facebook / LinkedIn). Tri par pertinence + dédup.
+   ============================================================ */
+
+const state = {
+  apiKey: "",
+  supaUrl: "",
+  supaKey: "",
+  feeds: [
+    // === STRICTEMENT ÉCONOMIE / FINANCE / MARCHÉS ===
+    // Québec / Canada francophone
+    { name:"Radio-Canada Économie",  url:"https://ici.radio-canada.ca/rss/4159" },
+    { name:"La Presse Affaires",      url:"https://www.lapresse.ca/affaires/rss" },
+    { name:"Le Devoir Économie",      url:"https://www.ledevoir.com/rss/section/economie.xml" },
+    // Canada national (sections business uniquement)
+    { name:"Financial Post",          url:"https://financialpost.com/feed" },
+    { name:"BNN Bloomberg",           url:"https://www.bnnbloomberg.ca/feed/" },
+    { name:"Globe and Mail — Business", url:"https://www.theglobeandmail.com/business/?service=rss" },
+    // Sections économie strictes (pas business généraliste)
+    { name:"BBC Economy",             url:"https://feeds.bbci.co.uk/news/business/economy/rss.xml" },
+    { name:"NYT — Economy",           url:"https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml" },
+    { name:"The Economist — Finance", url:"https://www.economist.com/finance-and-economics/rss.xml" },
+    // Marchés / finance
+    { name:"CNBC — Economy",          url:"https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258" },
+    { name:"CNBC — Finance",          url:"https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664" },
+    { name:"MarketWatch — Marchés",   url:"https://feeds.content.dowjones.io/public/rss/mw_marketpulse" },
+    { name:"MarketWatch — Top",       url:"https://feeds.content.dowjones.io/public/rss/mw_topstories" },
+    { name:"Yahoo Finance",           url:"https://finance.yahoo.com/news/rssindex" },
+    // Relais Reuters/Bloomberg via Google News (filtres économiques)
+    { name:"Reuters Business (relais)", url:"https://news.google.com/rss/search?q=when:1d+reuters+business+OR+economy+OR+markets&hl=fr-CA&gl=CA&ceid=CA:fr" },
+    { name:"Bloomberg (relais)",        url:"https://news.google.com/rss/search?q=when:1d+bloomberg+economy+OR+markets+OR+inflation&hl=fr-CA&gl=CA&ceid=CA:fr" }
+  ],
+  articles: [],
+};
+
+const PROXIES = [
+  // Liste élargie et résiliente (les proxys gratuits ont des hauts et des bas, donc on multiplie les replis)
+  u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
+  u => `https://proxy.cors.sh/${u}`,
+  u => `https://corsproxy.org/?${encodeURIComponent(u)}`,
+  u => `https://thingproxy.freeboard.io/fetch/${u}`,
+  u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}` // wrapper JSON (parser différemment ci-dessous)
+];
+const $ = id => document.getElementById(id);
+const MODEL = "claude-sonnet-4-20250514";
+
+// --- Date helpers ---
+function frDate(d){return d.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function initDate(){
+  const t = new Date();
+  $('todayLabel').textContent = t.toLocaleDateString('fr-CA',{day:'numeric',month:'long'});
+  $('dateSel').value = t.toISOString().slice(0,10);
+}
+
+// --- Toast ---
+let toastTimer;
+function toast(msg, type=''){
+  const el = $('toast'); el.textContent = msg; el.className = 'toast show ' + type;
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.className='toast '+type, 3200);
+}
+
+function setStep(n){
+  document.querySelectorAll('.step').forEach(s=>{
+    const k = +s.dataset.s;
+    s.classList.toggle('active', k===n);
+    s.classList.toggle('done', k<n);
+  });
+}
+
+// --- RSS fetch with fallback proxies + timeout ---
+function fetchWithTimeout(url, ms=8000){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {cache:'no-store', signal:ctrl.signal})
+    .finally(()=>clearTimeout(t));
+}
+async function fetchFeed(feed){
+  for(const proxy of PROXIES){
+    try{
+      const proxyUrl = proxy(feed.url);
+      const res = await fetchWithTimeout(proxyUrl, 8000);
+      if(!res.ok) continue;
+      let txt = await res.text();
+      // Cas du wrapper JSON d'allorigins (/get) : { contents: "...", status:{...} }
+      if(proxyUrl.includes('/get?url=') && txt.startsWith('{')){
+        try{
+          const j = JSON.parse(txt);
+          if(j.contents) txt = j.contents;
+        }catch(e){ /* ignore, on essaie tel quel */ }
+      }
+      if(txt && txt.includes('<')) return txt;
+    }catch(e){ /* timeout ou erreur réseau, on tente le proxy suivant */ }
+  }
+  throw new Error('inaccessible');
+}
+
+function parseFeed(xmlText, sourceName){
+  const out = [];
+  let doc; try{ doc = new DOMParser().parseFromString(xmlText,'text/xml'); }catch(e){ return out; }
+  let items = [...doc.querySelectorAll('item')];
+  let atom = false;
+  if(items.length===0){ items = [...doc.querySelectorAll('entry')]; atom = true; }
+  items.forEach(it=>{
+    const get = t => { const e = it.querySelector(t); return e ? e.textContent.trim() : ''; };
+    const title = get('title');
+    let link = get('link');
+    if(atom){ const l = it.querySelector('link'); if(l) link = l.getAttribute('href')||link; }
+    const dateStr = get('pubDate') || get('published') || get('updated') || get('date');
+    let desc = get('description') || get('summary') || get('content');
+    desc = desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    if(desc.length>320) desc = desc.slice(0,317)+'…';
+    if(title) out.push({ title, link, date: dateStr ? new Date(dateStr) : null, excerpt: desc, source: sourceName });
+  });
+  return out;
+}
+
+function withinWindow(art){
+  const mode = $('windowSel').value;
+  if(!art.date || isNaN(art.date)) return true;
+  const now = new Date();
+  if(mode==='1') return (now - art.date) <= 24*3600*1000 && (now-art.date) >= 0;
+  if(mode==='2') return (now - art.date) <= 48*3600*1000 && (now-art.date) >= 0;
+  const sel = new Date($('dateSel').value+'T00:00:00');
+  return art.date.toDateString() === sel.toDateString();
+}
+
+function dedupe(list){
+  const seen = new Set(); const out=[];
+  for(const a of list){
+    const key = a.title.toLowerCase().replace(/[^a-z0-9àâçéèêëîïôûùüÿœ]+/g,'').slice(0,60);
+    if(seen.has(key)) continue;
+    seen.add(key); out.push(a);
+  }
+  return out;
+}
+
+async function doFetch(){
+  const btn = $('fetchBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Récupération…';
+  $('feedStatus').innerHTML = '';
+
+  // Lignes de progression initiales (toutes en "attente")
+  const lines = state.feeds.map((f,i)=>`<div id="fs-${i}"><span style="color:var(--muted)">⋯</span> ${f.name} — en attente…</div>`);
+  $('feedStatus').innerHTML = lines.join('');
+
+  // Récupération PARALLÈLE de tous les flux avec rendu progressif
+  const results = await Promise.all(state.feeds.map(async (feed, i) => {
+    try{
+      const xml = await fetchFeed(feed);
+      const parsed = parseFeed(xml, feed.name);
+      const kept = parsed.filter(withinWindow);
+      const el = document.getElementById('fs-'+i);
+      if(el) el.innerHTML = `<span class="ok">✓</span> ${feed.name} — ${kept.length} article(s)`;
+      return kept;
+    }catch(e){
+      const el = document.getElementById('fs-'+i);
+      if(el) el.innerHTML = `<span class="err">✕</span> ${feed.name} — inaccessible`;
+      return [];
+    }
+  }));
+
+  let all = [].concat(...results);
+  all = dedupe(all).sort((a,b)=> (b.date||0)-(a.date||0));
+  all.forEach((a,i)=> { a.id = 'a'+i; a.selected=false; });
+  state.articles = all;
+  btn.disabled=false; btn.innerHTML='Récupérer les actualités';
+
+  if(all.length===0){
+    $('panel2').classList.remove('hidden');
+    $('newsList').innerHTML = '<div class="empty">Aucune actualité trouvée pour cette fenêtre.<br>Essaie « Dernières 48 h » ou vérifie tes flux dans les réglages.</div>';
+    $('genBtn').disabled = true; setStep(2); return;
+  }
+  renderNews();
+  $('panel2').classList.remove('hidden'); setStep(2);
+  $('panel2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderNews(){
+  const c = $('newsList'); c.innerHTML='';
+  state.articles.forEach(a=>{
+    const div = document.createElement('div');
+    div.className = 'newscard'+(a.selected?' sel':'');
+    div.innerHTML = `
+      <div class="chk">${a.selected?'✓':''}</div>
+      <div class="body">
+        <div class="meta">${a.source}${a.date&&!isNaN(a.date)?' · '+a.date.toLocaleString('fr-CA',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):''}</div>
+        <h3>${a.title}</h3>
+        <div class="ex">${a.excerpt||''}</div>
+        ${a.link?`<a class="src" href="${a.link}" target="_blank" rel="noopener">Lire la source ↗</a>`:''}
+      </div>`;
+    div.addEventListener('click', e=>{
+      if(e.target.classList.contains('src')) return;
+      a.selected = !a.selected; renderNews(); updateSelCount();
+    });
+    c.appendChild(div);
+  });
+  updateSelCount();
+}
+function updateSelCount(){
+  const n = state.articles.filter(a=>a.selected).length;
+  $('selCount').textContent = n+' sélectionnée(s)';
+  $('genBtn').disabled = n===0;
+}
+
+// --- Source label shortening (pour la citation de fin de paragraphe) ---
+function shortSource(name){
+  const map = {
+    'Radio-Canada Économie':'Radio-Canada','La Presse Affaires':'La Presse','Le Devoir Économie':'Le Devoir',
+    'Financial Post':'Financial Post','BNN Bloomberg':'BNN','Globe and Mail — Business':'Globe and Mail',
+    'BBC Economy':'BBC','NYT — Economy':'NYT','The Economist — Finance':'The Economist',
+    'CNBC — Economy':'CNBC','CNBC — Finance':'CNBC',
+    'MarketWatch — Marchés':'MarketWatch','MarketWatch — Top':'MarketWatch','Yahoo Finance':'Yahoo Finance',
+    'Reuters Business (relais)':'Reuters','Bloomberg (relais)':'Bloomberg'
+  };
+  return map[name]||name;
+}
+
+// --- Génération des TROIS variantes (FB, LI, Web) ---
+async function generate(){
+  if(!state.apiKey){
+    toast("Ajoute ta clé API Claude dans les réglages",'err');
+    $('settingsModal').classList.remove('hidden'); return;
+  }
+  const sel = state.articles.filter(a=>a.selected);
+  if(sel.length===0) return;
+
+  $('panel3').classList.remove('hidden');
+  setStep(3);
+  $('panel3').scrollIntoView({behavior:'smooth',block:'start'});
+  $('genLoading').classList.remove('hidden');
+  $('variants').style.display='none';
+  $('postFB').value=''; $('postLI').value='';
+  $('webTitle').value=''; $('webExcerpt').value=''; $('webContent').value='';
+
+  const today = frDate(new Date());
+  const newsBlock = sel.map((a,i)=>(
+`[${i+1}] TITRE: ${a.title}
+    SOURCE: ${shortSource(a.source)}
+    EXTRAIT: ${a.excerpt}`
+  )).join('\n\n');
+
+  const systemSocial =
+`Tu es analyste économique pour "GC de l'entrepreneuriat", cabinet de conseil financier québécois. Tu rédiges des notes de marché institutionnelles en français pour les réseaux sociaux. Ton style :
+- ton sobre, factuel, professionnel, ZÉRO familiarité
+- AUCUN emoji, AUCUN hashtag, AUCUN appel à l'action, AUCUNE question rhétorique
+- AUCUN commentaire personnel ni opinion ni "ce que ça veut dire pour..."
+- chaque nouvelle = un paragraphe court (2 à 4 phrases) : contexte → information → chiffre/détail clé
+- NE JAMAIS citer la source du média à la fin du paragraphe (pas de "— Reuters", pas de "(BBG)", pas de "selon Bloomberg", rien)
+- séparer chaque nouvelle par une LIGNE VIDE
+- tri par pertinence : macro/monétaire/géopolitique d'abord, marchés ensuite, entreprises/secteur après, local en dernier
+- FUSIONNER les nouvelles qui couvrent le même sujet (même si sources différentes) en UN SEUL paragraphe, sans mentionner aucune des sources
+- ne JAMAIS inventer un fait, un chiffre ou une citation : utiliser uniquement les titres et extraits fournis
+- reformuler dans tes propres mots, ne JAMAIS copier mot pour mot
+- intro identique à chaque fois : "Les actualités économiques du jour — [date]"
+- signature de fin identique : "— GC de l'entrepreneuriat"`;
+
+  const userSocial = (variant) => `Date du jour : ${today}.
+Voici ${sel.length} actualité(s) économique(s) sélectionnée(s) :
+
+${newsBlock}
+
+Rédige UNE seule publication ${variant.label}, dans le style EXACT décrit dans les instructions système.
+
+Contraintes spécifiques à cette variante :
+${variant.constraints}
+
+Structure attendue :
+Ligne 1 : "Les actualités économiques du jour — ${today}"
+Ligne 2 : (vide)
+Ensuite : un paragraphe par sujet (fusionner si même sujet), classés par pertinence (macro → marchés → entreprises → local), séparés par une ligne vide.
+Dernière ligne après une ligne vide : "— GC de l'entrepreneuriat"
+
+Réponds UNIQUEMENT avec le texte du post, sans préambule, sans guillemets, sans commentaire.`;
+
+  const systemWeb =
+`Tu es analyste économique pour "GC de l'entrepreneuriat", cabinet québécois. Tu rédiges un article pour le site web (page "Actualités économiques"). Tu DOIS répondre UNIQUEMENT par un objet JSON valide, sans aucun texte avant ou après, sans bloc de code markdown.
+
+Le JSON doit contenir EXACTEMENT ces 3 champs :
+{
+  "title": "...",
+  "excerpt": "...",
+  "content": "..."
+}
+
+Règles pour chaque champ :
+
+TITLE :
+- titre accrocheur et journalistique basé sur l'actualité dominante/la plus marquante du jour
+- 6 à 12 mots maximum
+- pas de date dans le titre
+- ton institutionnel mais évocateur (ex. "Le pétrole flambe pendant que la Fed temporise", "Tensions au Moyen-Orient et inflation persistante remodèlent les marchés")
+- pas de point d'interrogation, pas de point d'exclamation
+
+EXCERPT :
+- 1 à 2 phrases qui résument l'article (s'affiche sur le rectangle de prévisualisation)
+- maximum 220 caractères
+- factuel et neutre, donne envie de cliquer sans clickbait
+
+CONTENT :
+- format à puces : chaque actualité commence par "• " (puce + espace), suivie d'un paragraphe de 3 à 5 phrases
+- séparer chaque puce par DEUX sauts de ligne (\\n\\n)
+- ton sobre, factuel, professionnel
+- AUCUN emoji, AUCUN hashtag, AUCUN appel à l'action
+- ne JAMAIS citer la source du média
+- fusionner les nouvelles couvrant le même sujet
+- trier par pertinence : macro/monétaire/géopolitique → marchés → entreprises → local
+- ne JAMAIS inventer un fait ; utiliser uniquement les titres et extraits fournis
+- reformuler dans tes propres mots
+- pas d'intro ni de signature ; commencer directement par la première puce
+
+IMPORTANT : les sauts de ligne dans le champ content doivent être encodés comme "\\n" dans le JSON. Échappe correctement tous les caractères spéciaux pour produire un JSON valide.`;
+
+  const userWeb = `Date du jour : ${today}.
+Voici ${sel.length} actualité(s) économique(s) sélectionnée(s) :
+
+${newsBlock}
+
+Génère l'objet JSON {title, excerpt, content} selon les règles. Réponds UNIQUEMENT avec le JSON.`;
+
+  const variants = [
+    { key:'FB', label:'pour Facebook',
+      constraints:'Phrases légèrement plus aérées (lecture grand public). Reste sobre et factuel. Pas de termes techniques sans contexte. Conserve les chiffres précis.' },
+    { key:'LI', label:'pour LinkedIn',
+      constraints:'Ton plus dense et analytique (lecture professionnelle/institutionnelle). Tu peux utiliser un vocabulaire technique (PIB, IPC, taux directeur, BPS, etc.) sans le vulgariser. Phrases compactes, style note de marché.' }
+  ];
+
+  function callClaude(system, user, maxTokens=2000){
+    return fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key": state.apiKey,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body: JSON.stringify({
+        model: MODEL, max_tokens: maxTokens,
+        system: system,
+        messages:[{role:"user",content:user}]
+      })
+    }).then(r=>r.json());
+  }
+
+  try{
+    const [resFB, resLI, resWeb] = await Promise.all([
+      callClaude(systemSocial, userSocial(variants[0]), 2000),
+      callClaude(systemSocial, userSocial(variants[1]), 2000),
+      callClaude(systemWeb, userWeb, 2500)
+    ]);
+    if(resFB.error) throw new Error('Facebook : '+resFB.error.message);
+    if(resLI.error) throw new Error('LinkedIn : '+resLI.error.message);
+    if(resWeb.error) throw new Error('Site web : '+resWeb.error.message);
+
+    const textFB = (resFB.content||[]).map(b=>b.text||'').join('\n').trim();
+    const textLI = (resLI.content||[]).map(b=>b.text||'').join('\n').trim();
+    const textWebRaw = (resWeb.content||[]).map(b=>b.text||'').join('\n').trim();
+
+    $('postFB').value = textFB;
+    $('postLI').value = textLI;
+
+    // Parser le JSON de la variante Web (nettoyer tout fence markdown éventuel)
+    let webData = null;
+    try{
+      let clean = textWebRaw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/i,'').trim();
+      webData = JSON.parse(clean);
+    }catch(e){
+      console.warn('JSON web parsing failed, fallback', e, textWebRaw);
+    }
+    if(webData && webData.title && webData.content){
+      $('webTitle').value = webData.title || '';
+      $('webExcerpt').value = webData.excerpt || '';
+      $('webContent').value = webData.content || '';
+    }else{
+      // Fallback : mettre le texte brut dans content
+      $('webTitle').value = 'Les principales nouvelles économiques du ' + today;
+      $('webExcerpt').value = 'Résumé des principales nouvelles économiques du jour.';
+      $('webContent').value = textWebRaw;
+      toast("Variante Web : JSON non parsé, contenu mis en brut. Vérifie avant publier.",'err');
+    }
+
+    updateCounts();
+    $('variants').style.display='grid';
+    setStep(4);
+    toast("Trois variantes générées ✓",'ok');
+  }catch(err){
+    toast("Erreur : "+err.message,'err');
+  }finally{
+    $('genLoading').classList.add('hidden');
+  }
+}
+
+function updateCounts(){
+  const a = $('postFB').value.length, b = $('postLI').value.length;
+  $('cntFB').textContent = a+' caractères';
+  $('cntLI').textContent = b+' caractères';
+  $('cntFB').classList.toggle('warn', a>63000);
+  $('cntLI').classList.toggle('warn', b>3000);
+  // Compteur Web : mots + estimation read_time (200 mots/min, min 1)
+  const txt = $('webContent').value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const minutes = Math.max(1, Math.round(words/200));
+  $('cntWEB').textContent = words+' mots · '+minutes+' min de lecture';
+}
+function computeReadTime(){
+  const txt = $('webContent').value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  return Math.max(1, Math.round(words/200))+' min';
+}
+
+// --- Copy + ouvrir Social Planner GHL (action combinée) ---
+const GHL_SOCIAL_PLANNER_URL = "https://app.gohighlevel.com/v2/location/efkpsCi88xsnw3sWiruZ/marketing/social-planner/post";
+
+function copyTarget(id){
+  navigator.clipboard.writeText($(id).value).then(()=>toast('Texte copié ✓','ok'));
+}
+async function publishToGHL(id){
+  const txt = $(id).value;
+  if(!txt.trim()){ toast("Le post est vide.",'err'); return; }
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast('Texte copié — ouverture du Social Planner…','ok');
+    window.open(GHL_SOCIAL_PLANNER_URL,'_blank','noopener');
+  }catch(err){
+    toast("Impossible de copier : "+err.message,'err');
+  }
+}
+
+// --- Publication sur le site web via Supabase ---
+async function publishWeb(){
+  if(!state.supaUrl || !state.supaKey){
+    toast("Configure l'URL Supabase et la clé anon dans les réglages",'err');
+    $('settingsModal').classList.remove('hidden'); return;
+  }
+  const title = $('webTitle').value.trim();
+  const excerpt = $('webExcerpt').value.trim();
+  const content = $('webContent').value.trim();
+  if(!title || !content){ toast("Titre et contenu sont obligatoires.",'err'); return; }
+
+  const btn = $('publishWeb'); const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Publication…';
+
+  // Construction du payload — colonnes de la table actualites :
+  // title, excerpt, category, date, read_time, image (laissée vide pour Lovable), featured, content
+  const today = new Date();
+  const payload = {
+    title: title,
+    excerpt: excerpt,
+    category: "Économie Générale",
+    date: today.toISOString().slice(0,10), // format YYYY-MM-DD
+    read_time: computeReadTime(),
+    image: null, // Lovable génère
+    featured: false,
+    content: content
+  };
+
+  const url = state.supaUrl.replace(/\/$/,'') + '/rest/v1/actualites';
+  try{
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': state.supaKey,
+        'Authorization': 'Bearer ' + state.supaKey,
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(payload)
+    });
+    const raw = await res.text();
+    if(!res.ok){
+      let msg = raw;
+      try{ msg = JSON.parse(raw).message || msg; }catch(e){}
+      throw new Error('HTTP '+res.status+' : '+msg);
+    }
+    toast('✓ Publié sur le site GC — Lovable va générer l\'image','ok');
+    btn.innerHTML = '✓ Publié sur le site';
+    setTimeout(()=>{ btn.disabled=false; btn.innerHTML=orig; }, 4000);
+  }catch(err){
+    toast('Publication échouée : '+err.message, 'err');
+    btn.disabled=false; btn.innerHTML=orig;
+  }
+}
+
+// --- Settings ---
+function renderFeedEdit(){
+  const c = $('feedEdit'); c.innerHTML='';
+  state.feeds.forEach((f,i)=>{
+    const row = document.createElement('div');
+    row.className='feedrow';
+    row.innerHTML = `<input type="text" value="${f.name.replace(/"/g,'&quot;')}" data-i="${i}" data-k="name" placeholder="Nom">
+                     <input type="text" value="${f.url.replace(/"/g,'&quot;')}" data-i="${i}" data-k="url" placeholder="URL du flux RSS">
+                     <button data-del="${i}" title="Retirer">✕</button>`;
+    c.appendChild(row);
+  });
+  c.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      state.feeds[+e.target.dataset.i][e.target.dataset.k] = e.target.value;
+    });
+  });
+  c.querySelectorAll('button[data-del]').forEach(b=>{
+    b.addEventListener('click', e=>{
+      state.feeds.splice(+e.target.dataset.del,1); renderFeedEdit();
+    });
+  });
+}
+// --- Persistance locale des clés (localStorage) ---
+const LS_KEY = 'veille_gc_keys_v1';
+function loadKeysFromStorage(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(o.apiKey) state.apiKey = o.apiKey;
+    if(o.supaUrl) state.supaUrl = o.supaUrl;
+    if(o.supaKey) state.supaKey = o.supaKey;
+  }catch(e){ /* localStorage indisponible ou JSON corrompu */ }
+}
+function saveKeysToStorage(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      apiKey: state.apiKey,
+      supaUrl: state.supaUrl,
+      supaKey: state.supaKey
+    }));
+  }catch(e){ /* localStorage bloqué (navigation privée) — ignore silencieusement */ }
+}
+function clearKeysFromStorage(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  state.apiKey=''; state.supaUrl=''; state.supaKey='';
+  $('apiKey').value=''; $('supaUrl').value=''; $('supaKey').value='';
+  toast("Toutes les clés ont été effacées ✓",'ok');
+}
+
+function openSettings(){
+  $('apiKey').value = state.apiKey;
+  $('supaUrl').value = state.supaUrl;
+  $('supaKey').value = state.supaKey;
+  renderFeedEdit();
+  $('settingsModal').classList.remove('hidden');
+}
+function saveSettings(){
+  state.apiKey = $('apiKey').value.trim();
+  state.supaUrl = $('supaUrl').value.trim();
+  state.supaKey = $('supaKey').value.trim();
+  saveKeysToStorage();
+  $('settingsModal').classList.add('hidden');
+  toast("Réglages enregistrés ✓ (clés sauvegardées localement)",'ok');
+}
+
+// --- Wire up ---
+initDate();
+loadKeysFromStorage();
+$('fetchBtn').addEventListener('click', doFetch);
+$('genBtn').addEventListener('click', generate);
+$('selAll').addEventListener('click', ()=>{state.articles.forEach(a=>a.selected=true);renderNews();});
+$('selNone').addEventListener('click', ()=>{state.articles.forEach(a=>a.selected=false);renderNews();});
+$('postFB').addEventListener('input', updateCounts);
+$('postLI').addEventListener('input', updateCounts);
+$('webContent').addEventListener('input', updateCounts);
+$('publishWeb').addEventListener('click', publishWeb);
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',e=>copyTarget(e.currentTarget.dataset.target)));
+document.querySelectorAll('[data-publish]').forEach(b=>b.addEventListener('click',e=>publishToGHL(e.currentTarget.dataset.target)));
+$('openSettings').addEventListener('click', openSettings);
+$('closeSettings').addEventListener('click', ()=>$('settingsModal').classList.add('hidden'));
+$('saveSettings').addEventListener('click', saveSettings);
+$('clearKeys').addEventListener('click', ()=>{
+  if(confirm("Effacer définitivement la clé API Claude, l'URL et la clé Supabase de ce navigateur ?\n\nTu devras les retaper la prochaine fois.")){
+    clearKeysFromStorage();
+  }
+});
+$('addFeed').addEventListener('click', ()=>{state.feeds.push({name:'',url:''});renderFeedEdit();});
+$('settingsModal').addEventListener('click', e=>{ if(e.target.id==='settingsModal') $('settingsModal').classList.add('hidden'); });
+
+/* ============================================================
+   ONGLET HEBDO — Publications Lundi / Mardi / Mercredi
+   Calendrier éditorial GC avec web_search pour vérification des chiffres
+   ============================================================ */
+
+// --- Switch d'onglets ---
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===target));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('hidden', p.id!=='tab-'+target));
+  });
+});
+
+// --- Sélection par défaut du jour selon la date actuelle ---
+function initHebdoDay(){
+  const day = new Date().getDay(); // 0 dim, 1 lun, 2 mar, 3 mer, 4 jeu, ...
+  let pick = 'lundi';
+  if(day===2) pick='mardi';
+  else if(day===3) pick='mercredi';
+  else if(day===4 || day===5 || day===6 || day===0) pick='lundi'; // hors fenêtre = prochain lundi
+  $('hebdoDay').value = pick;
+}
+
+// --- Standard premium (résumé condensé du SKILL.md pour injection prompt) ---
+const STANDARD_GC = `STANDARD DE QUALITÉ PREMIUM (NON NÉGOCIABLE) :
+- Positionnement : Guillaume Gosselin, GC de l'Entrepreneuriat. Image family office québécois. Conseiller stratégique expert de haut niveau, pas vendeur. Le lecteur doit penser "cette personne opère à un niveau supérieur".
+- Densité de valeur : chaque post apprend quelque chose de concret et actionnable. Pas de creux.
+- Précision chirurgicale : tout chiffre/taux/statistique cité doit être vérifié par recherche web et à jour pour l'année courante. Mieux vaut un post sans chiffre qu'un post avec un chiffre faux.
+- Sobriété : ton posé, assuré, ZÉRO superlatif marketing. Pas de "incroyable", "révolutionnaire", "secret".
+- Économie de mots : chaque phrase porte. Couper le remplissage.
+- Crédibilité d'expert + accessibilité : un comptable doit hocher la tête ET un entrepreneur sans formation fiscale doit tout comprendre.
+- Nuance honnête : "ça dépend de votre situation", "à valider avec votre comptable" — la nuance SIGNALE l'expertise.
+- Ton : institutionnel, posé, québécois professionnel. Vouvoiement par défaut.
+
+CONFORMITÉ AMF (CRITIQUE) :
+- JAMAIS de promesse de rendement, jamais de prédiction de marché, jamais de recommandation d'achat/vente.
+- Toujours nuancer : "selon votre situation", "à valider avec votre comptable/fiscaliste".
+- Pas de conseil personnalisé public — éducation générale uniquement.
+- Anonymisation totale des cas (caractère FICTIF explicitement signalé pour le mardi).
+- Guillaume collabore avec comptables/fiscalistes/notaires, il ne se présente pas comme tel.`;
+
+// --- Spécifications par jour (extraites du SKILL et des références) ---
+const HEBDO_SPECS = {
+  lundi: {
+    label: "Lundi — Transfert d'entreprise (statistique)",
+    objectif: "Poser le transfert d'entreprise comme l'enjeu majeur et sous-estimé des entrepreneurs québécois. Mener avec une statistique vérifiée qui fait réfléchir, puis ouvrir sur la valeur d'une planification précoce.",
+    structure: "Hook avec une statistique vérifiée qui fait réfléchir → mise en perspective de l'enjeu → ce que ça implique pour un entrepreneur sans plan → ouverture sur la valeur d'une planification précoce → CTA doux.",
+    angles: "Proportion de PME québécoises qui prévoient céder leur entreprise; proportion sans plan de relève; valeur économique du transfert à venir; délai recommandé de préparation (plusieurs années avant la sortie); contraste transfert planifié vs précipité; mécanismes (familial, interne, externe); gel successoral; exonération du gain en capital (DGC/AAPE).",
+    searchPriority: "OBLIGATOIRE : utiliser web_search pour valider la statistique principale. Sources prioritaires : CTEQ (Centre de transfert d'entreprise du Québec), BDC, MEIE, Raymond Chabot, Statistique Canada. Inclure l'année dans la recherche.",
+    cta: "Rencontre stratégique transfert : \"Une rencontre pour faire le point sur la relève et le transfert de votre entreprise. Détails en commentaire.\""
+  },
+  mardi: {
+    label: "Mardi — Cas fictif de transfert",
+    objectif: "Illustrer concrètement, par un cas FICTIF et clairement présenté comme tel, les enjeux d'un transfert. JAMAIS un vrai client. Toujours signaler le caractère illustratif (\"Imaginons un propriétaire de...\", \"Prenons un exemple fictif...\").",
+    structure: "Présenter un entrepreneur fictif (prénom fictif/âge/secteur/taille) → déclencheur (retraite, offre, relève familiale) → le piège ou l'erreur courante → la démarche structurée → contraste résultat planifié vs non planifié → leçon généralisable.",
+    angles: "Scénario A : manufacturier familial 61 ans, deux enfants dont un dans l'entreprise, aucun gel fait, valeur explosée, facture fiscale au décès → gel successoral + fiducie + assurance. Scénario B : entreprise de services 58 ans, pas de relève familiale, deux employés clés sans capital → rachat progressif structuré, financement vendeur. Scénario C : PME en croissance, couple 45-48 ans, valeur qui grimpe vite → gel précoce, fiducie, planification long terme.",
+    searchPriority: "Vérifier par web_search tout chiffre de fiscalité cité (exonération AAPE actuelle, règles transfert intergénérationnel à jour). Le scénario est fictif mais les MÉCANISMES fiscaux décrits doivent être exacts.",
+    cta: "Doux, type : \"Une rencontre pour faire le point sur votre transfert. Sans engagement.\" Conformité : toujours mention \"cas fictif et illustratif, selon la situation les résultats varient\"."
+  },
+  mercredi: {
+    label: "Mercredi — Structure financière",
+    objectif: "Livrer des conseils concrets sur la structuration des finances corporatives et personnelles d'un entrepreneur. Positionner Guillaume comme l'architecte financier de l'entrepreneur.",
+    structure: "Hook qui pose le sujet → 2-3 principes structurels concrets et utiles → exemple chiffré ou comparatif si pertinent → nuance honnête (\"à calibrer avec votre comptable\") → CTA doux.",
+    angles: "Arbitrage salaire/dividende (zone d'équilibre fréquente). DPE et liquidités passives (plafond réduit au-delà de 50k$ de passif). CDC (compte de dividendes en capital, sortir de l'argent à 0% pour l'actionnaire, alimenté par assurance vie corporative et 50% gains capitaux). IMRTD. Société opérante vs holding. Coordination corporatif/personnel (REER, CELI, CELIAPP). RRI (Régime de Retraite Individuel : super REER du dirigeant 40+, salaire 150k+).",
+    searchPriority: "OBLIGATOIRE : web_search pour valider TOUT chiffre cité — taux marginal max combiné QC année courante (~53,31% en 2026, REVALIDER), taux PME (DPE) année courante, plafond DPE et seuil revenus passifs. Pour 2026, le taux marginal max combiné est ~53,31% au-delà de ~258 482$ — REVALIDER avant publier.",
+    cta: "Audit/bilan structure : \"45 minutes pour faire le point sur votre structure corporative. Détails en commentaire.\""
+  }
+};
+
+// --- Génération hebdo avec web_search ---
+async function generateHebdo(){
+  if(!state.apiKey){
+    toast("Ajoute ta clé API Claude dans les réglages",'err');
+    $('settingsModal').classList.remove('hidden'); return;
+  }
+  const day = $('hebdoDay').value;
+  const angle = $('hebdoAngle').value.trim();
+  const spec = HEBDO_SPECS[day];
+  if(!spec) return;
+
+  $('hebdoLoading').classList.remove('hidden');
+  $('hebdoVariants').style.display='none';
+  $('hebdoStatus').style.display='none';
+  $('hebdoFB').value=''; $('hebdoLI').value='';
+  const btn = $('hebdoGen'); const origBtn = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Génération…';
+
+  const todayIso = new Date().toISOString().slice(0,10);
+  const todayYear = new Date().getFullYear();
+
+  const systemBase =
+`Tu es rédacteur expert pour Groupe GC (GC de l'Entrepreneuriat), cabinet québécois de conseil stratégique pour entrepreneurs incorporés. Tu écris des publications LinkedIn et Facebook au standard premium d'un family office.
+
+${STANDARD_GC}
+
+PROTOCOLE DE VÉRITÉ (ABSOLU) :
+- Tu DOIS utiliser l'outil web_search pour vérifier chaque chiffre, statistique, taux, plafond, seuil OU règle réglementaire que tu mentionnes. Année courante : ${todayYear}.
+- Si une donnée ne peut PAS être confirmée par une source officielle ou crédible, NE PAS l'utiliser. Reformule autour d'une donnée vérifiable.
+- Sources prioritaires : ARC, Revenu Québec, AMF, IQPF, CPA Québec, CTEQ, BDC, MEIE, Raymond Chabot, CQFF, APFF, Statistique Canada.
+- Ne JAMAIS inventer un chiffre. Mieux vaut un post sans chiffre précis qu'un chiffre faux.
+
+THÈME DU JOUR : ${spec.label}
+OBJECTIF : ${spec.objectif}
+STRUCTURE : ${spec.structure}
+ANGLES POSSIBLES : ${spec.angles}
+RECHERCHE WEB REQUISE : ${spec.searchPriority}
+CTA SUGGÉRÉ : ${spec.cta}
+${angle ? 'SOUS-THÈME PRIORITAIRE DEMANDÉ PAR GUILLAUME : ' + angle : ''}
+
+DIFFÉRENCIATION PLATEFORME (OBLIGATOIRE — les deux versions doivent être réellement différentes, pas du copier-coller) :
+- LINKEDIN : registre expert, 2 premières lignes hook avant "voir plus", 150-300 mots, dense, analytique, vocabulaire professionnel assumé, statistiques mises en avant, 3-5 hashtags pertinents en fin, émojis 0-1. Jamais de lien brut → "lien en commentaire".
+- FACEBOOK : registre accessible premium, hook émotionnel ou narratif dès la 1re ligne, phrases courtes, ton direct mais premium (jamais familier ni racoleur), storytelling privilégié, plus court que LinkedIn, 1-3 hashtags max, émojis très modérés (jamais avec un chiffre sérieux), angle "ce que ça change pour vous/votre famille".
+
+Signature : "— Guillaume Gosselin · GC de l'Entrepreneuriat" en fin.`;
+
+  const userPrompt =
+`Date : ${todayIso}.
+
+Génère DEUX publications distinctes pour le thème "${spec.label}"${angle ? ' (sous-thème : '+angle+')' : ''}.
+
+ÉTAPE 1 — Recherche : utilise web_search pour valider tes chiffres et trouver une statistique/donnée pertinente et à jour pour ${todayYear}.
+ÉTAPE 2 — Rédaction : produis les deux versions au standard premium GC.
+
+Format de réponse : réponds STRICTEMENT par un objet JSON valide, sans aucun texte avant ou après, sans bloc de code markdown, avec EXACTEMENT cette structure :
+
+{
+  "facebook": "texte complet du post Facebook ici",
+  "linkedin": "texte complet du post LinkedIn ici",
+  "sources_verifiees": "liste courte des sources web consultées et faits validés"
+}
+
+IMPORTANT : NE PAS inclure de balises de citation (<cite>, </cite>, , ou tout autre balisage HTML/XML) dans les champs "facebook" et "linkedin". Le texte de ces champs doit être uniquement du texte brut prêt à publier. Si tu utilises web_search, ne reproduis JAMAIS les balises de citation dans la sortie finale.
+
+Échappe correctement les sauts de ligne dans le JSON (utilise \\n).`;
+
+  try{
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key": state.apiKey,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 4000,
+        system: systemBase,
+        messages:[{role:"user",content:userPrompt}],
+        tools: [{ type:"web_search_20250305", name:"web_search", max_uses: 5 }]
+      })
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error.message||'Erreur API');
+
+    // L'API peut retourner plusieurs blocs (tool_use, text). On reconstruit le texte final.
+    const blocks = data.content||[];
+    const finalText = blocks.filter(b=>b.type==='text').map(b=>b.text||'').join('\n').trim();
+    if(!finalText) throw new Error('Réponse vide de l\'API');
+
+    // Parser le JSON
+    let parsed = null;
+    try{
+      const clean = finalText.replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/i,'').trim();
+      // Tenter de trouver le premier { et le dernier } pour extraire le JSON
+      const start = clean.indexOf('{');
+      const end = clean.lastIndexOf('}');
+      const jsonStr = (start>=0 && end>start) ? clean.slice(start,end+1) : clean;
+      parsed = JSON.parse(jsonStr);
+    }catch(e){
+      console.warn('Hebdo JSON parsing failed', e, finalText);
+    }
+
+    if(parsed && parsed.facebook && parsed.linkedin){
+      // Filet de sécurité : nettoyer toutes les balises de citation résiduelles
+      const stripCites = s => s
+        .replace(/<\/?cite[^>]*>/gi, '')
+        .replace(/<\/?antml:cite[^>]*>/gi, '')
+        .replace(/<[^>]+>/g, m => m.toLowerCase().includes('cite') ? '' : m)
+        .replace(/\s{3,}/g,' ').trim();
+      $('hebdoFB').value = stripCites(parsed.facebook);
+      $('hebdoLI').value = stripCites(parsed.linkedin);
+      if(parsed.sources_verifiees){
+        $('hebdoStatus').innerHTML = '<strong style="color:var(--gold)">Sources vérifiées :</strong> ' + parsed.sources_verifiees;
+        $('hebdoStatus').style.display='block';
+      }
+    }else{
+      // Fallback : afficher le texte brut dans FB
+      $('hebdoFB').value = finalText;
+      $('hebdoLI').value = '';
+      toast("Parsing JSON imparfait, contenu en brut dans Facebook. Relis avant publier.",'err');
+    }
+    updateHebdoCounts();
+    $('hebdoVariants').style.display='grid';
+    toast("Publications générées ✓",'ok');
+  }catch(err){
+    toast("Erreur : "+err.message,'err');
+  }finally{
+    $('hebdoLoading').classList.add('hidden');
+    btn.disabled=false; btn.innerHTML=origBtn;
+  }
+}
+
+function updateHebdoCounts(){
+  const a = $('hebdoFB').value.length, b = $('hebdoLI').value.length;
+  $('hebdoCntFB').textContent = a+' caractères';
+  $('hebdoCntLI').textContent = b+' caractères';
+  $('hebdoCntFB').classList.toggle('warn', a>63000);
+  $('hebdoCntLI').classList.toggle('warn', b>3000);
+}
+
+// Wiring onglet hebdo
+$('hebdoGen').addEventListener('click', generateHebdo);
+$('hebdoFB').addEventListener('input', updateHebdoCounts);
+$('hebdoLI').addEventListener('input', updateHebdoCounts);
+initHebdoDay();
+
+</script>
+</body>
+</html>
